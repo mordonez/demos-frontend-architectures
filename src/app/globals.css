@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0d0d16;
+  --foreground: #e2e8f0;
+  --card: #13131f;
+  --card-border: #252535;
+  --accent: #7c3aed;
+  --accent-light: #a78bfa;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.demo-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.demo-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 24px rgba(124,58,237,0.15);
+  transform: translateY(-2px);
+}
+
+.layer-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+}
+
+pre, code {
+  font-family: var(--font-mono), 'Fira Code', monospace;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #13131f; }
+::-webkit-scrollbar-thumb { background: #313155; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
