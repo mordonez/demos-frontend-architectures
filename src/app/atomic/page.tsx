@@ -3,642 +3,56 @@
 import { useState } from "react";
 import DemoNav from "@/components/DemoNav";
 
-// ══════════════════════════════════════════════════════════════════════════════
-// ATOMS  — single-purpose building blocks
-// ══════════════════════════════════════════════════════════════════════════════
+// Atoms
+import { Button, ButtonAtomProps } from "./atoms/Button";
+import { Input } from "./atoms/Input";
+import { Badge, BadgeColor, BADGE_COLORS } from "./atoms/Badge";
+import { Avatar, AvatarAtomProps } from "./atoms/Avatar";
+import { Icon, ICON_MAP } from "./atoms/Icon";
+import { Heading, Text } from "./atoms/Typography";
 
-// ── Button ───────────────────────────────────────────────────────────────────
-interface ButtonAtomProps {
-  variant?: "primary" | "secondary" | "ghost" | "danger";
-  size?: "sm" | "md" | "lg";
-  disabled?: boolean;
-  onClick?: () => void;
-  children: React.ReactNode;
-}
+// Molecules
+import { SearchBar } from "./molecules/SearchBar";
+import { UserInfo } from "./molecules/UserInfo";
+import { StatCard } from "./molecules/StatCard";
+import { FormField } from "./molecules/FormField";
+import { NotificationItem } from "./molecules/NotificationItem";
 
-const BUTTON_STYLES = {
-  base: {
-    border: "none",
-    borderRadius: 7,
-    cursor: "pointer",
-    fontFamily: "var(--font-mono)",
-    fontWeight: 600,
-    transition: "all 0.15s",
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "0.35rem",
-  },
-  variant: {
-    primary:   { background: "linear-gradient(135deg, #84cc16, #65a30d)", color: "#0a0a0a" },
-    secondary: { background: "rgba(132,204,22,0.1)", color: "#84cc16", border: "1px solid rgba(132,204,22,0.35)" },
-    ghost:     { background: "transparent", color: "#9ca3af", border: "1px solid #252535" },
-    danger:    { background: "rgba(239,68,68,0.12)", color: "#f87171", border: "1px solid rgba(239,68,68,0.3)" },
-  },
-  size: {
-    sm: { padding: "0.25rem 0.65rem", fontSize: "0.72rem" },
-    md: { padding: "0.4rem 0.9rem",  fontSize: "0.82rem" },
-    lg: { padding: "0.6rem 1.25rem", fontSize: "0.95rem" },
-  },
+// Organisms
+import { Header } from "./organisms/Header";
+import { ProductCard } from "./organisms/ProductCard";
+import { UserDashboardStats } from "./organisms/UserDashboardStats";
+import { CommentSection } from "./organisms/CommentSection";
+
+// Templates
+import { DashboardTemplate } from "./templates/DashboardTemplate";
+
+// Pages
+import { DashboardPage } from "./pages/DashboardPage";
+
+// ──────────────────────────────────────────────────────────────────────────────
+// COMPONENT EXPLORER
+// ──────────────────────────────────────────────────────────────────────────────
+
+type Level = "Atoms" | "Molecules" | "Organisms" | "Templates" | "Pages";
+
+const LEVELS: Level[] = ["Atoms", "Molecules", "Organisms", "Templates", "Pages"];
+
+const LEVEL_DESCRIPTIONS: Record<Level, string> = {
+  Atoms:     "The smallest indivisible UI elements. No dependencies on other components.",
+  Molecules: "Simple groups of UI elements functioning together as a unit.",
+  Organisms: "Relatively complex components composed of groups of molecules and atoms.",
+  Templates: "Page-level structures that place organisms into a layout.",
+  Pages:     "Specific instances of templates filled with real data.",
 };
 
-function Button({ variant = "primary", size = "md", disabled = false, onClick, children }: ButtonAtomProps) {
-  return (
-    <button
-      onClick={disabled ? undefined : onClick}
-      style={{
-        ...BUTTON_STYLES.base,
-        ...BUTTON_STYLES.variant[variant],
-        ...BUTTON_STYLES.size[size],
-        opacity: disabled ? 0.45 : 1,
-        cursor: disabled ? "not-allowed" : "pointer",
-      } as React.CSSProperties}
-    >
-      {children}
-    </button>
-  );
-}
-
-// ── Input ────────────────────────────────────────────────────────────────────
-interface InputAtomProps {
-  type?: string;
-  placeholder?: string;
-  value?: string;
-  onChange?: (v: string) => void;
-  error?: string;
-}
-
-function Input({ type = "text", placeholder, value = "", onChange, error }: InputAtomProps) {
-  return (
-    <input
-      type={type}
-      placeholder={placeholder}
-      value={value}
-      onChange={(e) => onChange?.(e.target.value)}
-      style={{
-        background: "#0d0d16",
-        border: `1px solid ${error ? "rgba(239,68,68,0.6)" : "#252535"}`,
-        borderRadius: 7,
-        padding: "0.45rem 0.75rem",
-        color: "#e2e8f0",
-        fontFamily: "var(--font-mono)",
-        fontSize: "0.82rem",
-        outline: "none",
-        width: "100%",
-        boxSizing: "border-box" as const,
-        transition: "border-color 0.15s",
-      }}
-    />
-  );
-}
-
-// ── Badge ────────────────────────────────────────────────────────────────────
-type BadgeColor = "blue" | "green" | "red" | "yellow" | "purple" | "gray" | "lime";
-interface BadgeAtomProps { label: string; color?: BadgeColor }
-
-const BADGE_COLORS: Record<BadgeColor, { bg: string; text: string; border: string }> = {
-  blue:   { bg: "rgba(59,130,246,0.12)",  text: "#60a5fa", border: "rgba(59,130,246,0.3)"  },
-  green:  { bg: "rgba(34,197,94,0.12)",   text: "#4ade80", border: "rgba(34,197,94,0.3)"   },
-  red:    { bg: "rgba(239,68,68,0.12)",   text: "#f87171", border: "rgba(239,68,68,0.3)"   },
-  yellow: { bg: "rgba(234,179,8,0.12)",   text: "#fbbf24", border: "rgba(234,179,8,0.3)"   },
-  purple: { bg: "rgba(168,85,247,0.12)",  text: "#c084fc", border: "rgba(168,85,247,0.3)"  },
-  gray:   { bg: "rgba(107,114,128,0.12)", text: "#9ca3af", border: "rgba(107,114,128,0.3)" },
-  lime:   { bg: "rgba(132,204,22,0.12)",  text: "#84cc16", border: "rgba(132,204,22,0.3)"  },
+const LEVEL_COLORS: Record<Level, string> = {
+  Atoms:     "#84cc16",
+  Molecules: "#22d3ee",
+  Organisms: "#a855f7",
+  Templates: "#f97316",
+  Pages:     "#ec4899",
 };
-
-function Badge({ label, color = "lime" }: BadgeAtomProps) {
-  const c = BADGE_COLORS[color];
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        background: c.bg,
-        color: c.text,
-        border: `1px solid ${c.border}`,
-        borderRadius: 5,
-        padding: "0.12rem 0.5rem",
-        fontFamily: "var(--font-mono)",
-        fontSize: "0.68rem",
-        fontWeight: 600,
-        whiteSpace: "nowrap" as const,
-      }}
-    >
-      {label}
-    </span>
-  );
-}
-
-// ── Avatar ────────────────────────────────────────────────────────────────────
-interface AvatarAtomProps { initials: string; size?: "sm" | "md" | "lg"; color?: string }
-const AVATAR_SIZES = { sm: 28, md: 40, lg: 56 };
-const AVATAR_FS    = { sm: "0.62rem", md: "0.85rem", lg: "1.1rem" };
-
-function Avatar({ initials, size = "md", color = "#84cc16" }: AvatarAtomProps) {
-  const sz = AVATAR_SIZES[size];
-  return (
-    <div
-      style={{
-        width: sz,
-        height: sz,
-        borderRadius: "50%",
-        background: `linear-gradient(135deg, ${color}cc, ${color}66)`,
-        border: `1px solid ${color}44`,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontFamily: "var(--font-mono)",
-        fontSize: AVATAR_FS[size],
-        fontWeight: 700,
-        color: "#fff",
-        flexShrink: 0,
-        letterSpacing: "0.02em",
-      }}
-    >
-      {initials}
-    </div>
-  );
-}
-
-// ── Icon ─────────────────────────────────────────────────────────────────────
-const ICON_MAP: Record<string, string> = {
-  search: "🔍", bell: "🔔", star: "⭐", check: "✅", warning: "⚠️",
-  rocket: "🚀", chart: "📊", user: "👤", chat: "💬", heart: "❤️",
-  code: "💻", fire: "🔥", lock: "🔒", arrow: "→", plus: "+",
-  close: "✕", settings: "⚙️", home: "🏠", mail: "📧", eye: "👁",
-};
-interface IconAtomProps { name: string; size?: "sm" | "md" | "lg" }
-const ICON_SIZES = { sm: "0.85rem", md: "1.1rem", lg: "1.4rem" };
-
-function Icon({ name, size = "md" }: IconAtomProps) {
-  return (
-    <span style={{ fontSize: ICON_SIZES[size], lineHeight: 1, display: "inline-block" }}>
-      {ICON_MAP[name] ?? "●"}
-    </span>
-  );
-}
-
-// ── Heading ───────────────────────────────────────────────────────────────────
-interface HeadingAtomProps { level?: 1 | 2 | 3 | 4; children: React.ReactNode }
-const HEADING_STYLES: Record<number, { fontSize: string; fontWeight: number; color: string }> = {
-  1: { fontSize: "1.8rem", fontWeight: 800, color: "#e2e8f0" },
-  2: { fontSize: "1.3rem", fontWeight: 700, color: "#e2e8f0" },
-  3: { fontSize: "1rem",   fontWeight: 600, color: "#cbd5e1" },
-  4: { fontSize: "0.85rem",fontWeight: 600, color: "#94a3b8" },
-};
-
-function Heading({ level = 2, children }: HeadingAtomProps) {
-  const s = HEADING_STYLES[level];
-  const style: React.CSSProperties = { margin: 0, ...s, fontFamily: "var(--font-mono)" };
-  if (level === 1) return <h1 style={style}>{children}</h1>;
-  if (level === 3) return <h3 style={style}>{children}</h3>;
-  if (level === 4) return <h4 style={style}>{children}</h4>;
-  return <h2 style={style}>{children}</h2>;
-}
-
-// ── Text ─────────────────────────────────────────────────────────────────────
-interface TextAtomProps { variant?: "body" | "caption" | "label" | "error"; children: React.ReactNode }
-const TEXT_STYLES = {
-  body:    { fontSize: "0.88rem", color: "#94a3b8", lineHeight: 1.65 },
-  caption: { fontSize: "0.72rem", color: "#6b7280", lineHeight: 1.5  },
-  label:   { fontSize: "0.72rem", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase" as const, letterSpacing: "0.08em" },
-  error:   { fontSize: "0.72rem", color: "#f87171", lineHeight: 1.5  },
-};
-
-function Text({ variant = "body", children }: TextAtomProps) {
-  const s = TEXT_STYLES[variant];
-  return <p style={{ margin: 0, fontFamily: "var(--font-mono)", ...s }}>{children}</p>;
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// MOLECULES  — 2-3 atoms combined
-// ══════════════════════════════════════════════════════════════════════════════
-
-// ── SearchBar ────────────────────────────────────────────────────────────────
-interface SearchBarMoleculeProps { onSearch?: (q: string) => void }
-
-function SearchBar({ onSearch }: SearchBarMoleculeProps) {
-  const [q, setQ] = useState("");
-  return (
-    <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
-      <div style={{ position: "relative", flex: 1 }}>
-        <span style={{ position: "absolute", left: "0.6rem", top: "50%", transform: "translateY(-50%)", fontSize: "0.8rem" }}>
-          <Icon name="search" size="sm" />
-        </span>
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && onSearch?.(q)}
-          placeholder="Search…"
-          style={{
-            background: "#0d0d16",
-            border: "1px solid #252535",
-            borderRadius: 7,
-            padding: "0.4rem 0.75rem 0.4rem 2rem",
-            color: "#e2e8f0",
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.82rem",
-            outline: "none",
-            width: "100%",
-            boxSizing: "border-box" as const,
-          }}
-        />
-      </div>
-      <Button size="sm" onClick={() => onSearch?.(q)}>Search</Button>
-    </div>
-  );
-}
-
-// ── UserInfo ─────────────────────────────────────────────────────────────────
-interface UserInfoMoleculeProps {
-  name: string;
-  role: string;
-  status?: "online" | "away" | "offline";
-  avatarColor?: string;
-}
-
-function UserInfo({ name, role, status = "online", avatarColor = "#84cc16" }: UserInfoMoleculeProps) {
-  const statusColors = { online: "#4ade80", away: "#fbbf24", offline: "#6b7280" };
-  const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-      <div style={{ position: "relative" }}>
-        <Avatar initials={initials} size="md" color={avatarColor} />
-        <div
-          style={{
-            position: "absolute",
-            bottom: 1,
-            right: 1,
-            width: 8,
-            height: 8,
-            borderRadius: "50%",
-            background: statusColors[status],
-            border: "2px solid #13131f",
-          }}
-        />
-      </div>
-      <div>
-        <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.85rem", fontWeight: 600, color: "#e2e8f0" }}>{name}</div>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginTop: "0.1rem" }}>
-          <Text variant="caption">{role}</Text>
-          <Badge label={status} color={status === "online" ? "green" : status === "away" ? "yellow" : "gray"} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── StatCard ──────────────────────────────────────────────────────────────────
-interface StatCardMoleculeProps {
-  icon: string;
-  value: string;
-  label: string;
-  trend?: string;
-  trendUp?: boolean;
-}
-
-function StatCard({ icon, value, label, trend, trendUp }: StatCardMoleculeProps) {
-  return (
-    <div
-      style={{
-        background: "rgba(132,204,22,0.04)",
-        border: "1px solid rgba(132,204,22,0.15)",
-        borderRadius: 10,
-        padding: "1rem 1.25rem",
-        display: "flex",
-        flexDirection: "column",
-        gap: "0.3rem",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <Icon name={icon} size="md" />
-        {trend && (
-          <span
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.7rem",
-              color: trendUp ? "#4ade80" : "#f87171",
-            }}
-          >
-            {trendUp ? "↑" : "↓"} {trend}
-          </span>
-        )}
-      </div>
-      <Heading level={2}>{value}</Heading>
-      <Text variant="caption">{label}</Text>
-    </div>
-  );
-}
-
-// ── FormField ─────────────────────────────────────────────────────────────────
-interface FormFieldMoleculeProps {
-  label: string;
-  placeholder?: string;
-  type?: string;
-  value?: string;
-  onChange?: (v: string) => void;
-  error?: string;
-}
-
-function FormField({ label, placeholder, type, value, onChange, error }: FormFieldMoleculeProps) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-      <Text variant="label">{label}</Text>
-      <Input type={type} placeholder={placeholder} value={value} onChange={onChange} error={error} />
-      {error && <Text variant="error">{error}</Text>}
-    </div>
-  );
-}
-
-// ── NotificationItem ──────────────────────────────────────────────────────────
-interface NotificationMoleculeProps {
-  icon: string;
-  message: string;
-  time: string;
-  unread?: boolean;
-  onDismiss?: () => void;
-}
-
-function NotificationItem({ icon, message, time, unread = false, onDismiss }: NotificationMoleculeProps) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "0.6rem",
-        padding: "0.6rem 0.8rem",
-        background: unread ? "rgba(132,204,22,0.05)" : "transparent",
-        border: `1px solid ${unread ? "rgba(132,204,22,0.2)" : "#1e1e30"}`,
-        borderRadius: 8,
-      }}
-    >
-      <Icon name={icon} size="sm" />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <Text variant="body">{message}</Text>
-        <Text variant="caption">{time}</Text>
-      </div>
-      {unread && <Badge label="new" color="lime" />}
-      {onDismiss && (
-        <button
-          onClick={onDismiss}
-          style={{ background: "none", border: "none", color: "#4b5563", cursor: "pointer", padding: "0.1rem", fontSize: "0.75rem" }}
-        >
-          ✕
-        </button>
-      )}
-    </div>
-  );
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// ORGANISMS  — complex sections built from molecules/atoms
-// ══════════════════════════════════════════════════════════════════════════════
-
-// ── Header Organism ────────────────────────────────────────────────────────────
-interface HeaderOrganismProps {
-  user: { name: string; role: string; avatarColor: string };
-  notificationCount: number;
-}
-
-function Header({ user, notificationCount }: HeaderOrganismProps) {
-  return (
-    <header
-      style={{
-        background: "#13131f",
-        border: "1px solid #252535",
-        borderRadius: 10,
-        padding: "0.75rem 1.25rem",
-        display: "flex",
-        alignItems: "center",
-        gap: "1rem",
-        flexWrap: "wrap",
-      }}
-    >
-      {/* Logo */}
-      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginRight: "1rem" }}>
-        <div
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 6,
-            background: "linear-gradient(135deg, #84cc16, #65a30d)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "0.75rem",
-            fontWeight: 800,
-            color: "#000",
-          }}
-        >
-          A
-        </div>
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.85rem", fontWeight: 700, color: "#84cc16" }}>AtomicUI</span>
-      </div>
-
-      {/* Nav */}
-      <nav style={{ display: "flex", gap: "0.25rem", flex: 1, flexWrap: "wrap" }}>
-        {["Dashboard", "Projects", "Team", "Settings"].map((item, i) => (
-          <button
-            key={item}
-            style={{
-              background: i === 0 ? "rgba(132,204,22,0.1)" : "transparent",
-              border: "none",
-              borderRadius: 6,
-              padding: "0.3rem 0.7rem",
-              color: i === 0 ? "#84cc16" : "#6b7280",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.78rem",
-              cursor: "pointer",
-            }}
-          >
-            {item}
-          </button>
-        ))}
-      </nav>
-
-      {/* Right side */}
-      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-        <SearchBar />
-        <div style={{ position: "relative" }}>
-          <Button variant="ghost" size="sm">
-            <Icon name="bell" size="sm" />
-          </Button>
-          {notificationCount > 0 && (
-            <div
-              style={{
-                position: "absolute",
-                top: -4,
-                right: -4,
-                background: "#ef4444",
-                color: "#fff",
-                fontSize: "0.55rem",
-                fontWeight: 700,
-                borderRadius: "50%",
-                width: 14,
-                height: 14,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontFamily: "var(--font-mono)",
-              }}
-            >
-              {notificationCount}
-            </div>
-          )}
-        </div>
-        <UserInfo name={user.name} role={user.role} avatarColor={user.avatarColor} />
-      </div>
-    </header>
-  );
-}
-
-// ── ProductCard Organism ───────────────────────────────────────────────────────
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  rating: string;
-  users: string;
-  status: "active" | "beta" | "deprecated";
-}
-
-function ProductCard({ product }: { product: Product }) {
-  const statusColor: Record<string, BadgeColor> = { active: "green", beta: "yellow", deprecated: "red" };
-  const initials = product.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
-  return (
-    <div
-      style={{
-        background: "#0d0d16",
-        border: "1px solid #252535",
-        borderRadius: 10,
-        padding: "1.25rem",
-        display: "flex",
-        flexDirection: "column",
-        gap: "0.75rem",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "0.5rem" }}>
-        <Avatar initials={initials} size="md" color="#84cc16" />
-        <Badge label={product.status} color={statusColor[product.status]} />
-      </div>
-      <div>
-        <Heading level={3}>{product.name}</Heading>
-        <div style={{ marginTop: "0.25rem" }}>
-          <Text variant="body">{product.description}</Text>
-        </div>
-      </div>
-      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-        <Badge label={product.category} color="lime" />
-      </div>
-      <div style={{ display: "flex", gap: "1rem" }}>
-        <StatCard icon="star" value={product.rating} label="Rating" trendUp />
-        <StatCard icon="user" value={product.users} label="Users" trendUp trend="12%" />
-      </div>
-      <div style={{ display: "flex", gap: "0.5rem" }}>
-        <Button size="sm">View Details</Button>
-        <Button variant="ghost" size="sm">Share</Button>
-      </div>
-    </div>
-  );
-}
-
-// ── UserDashboardStats Organism ────────────────────────────────────────────────
-interface DashStats {
-  totalUsers: string;
-  revenue: string;
-  activeProjects: string;
-  deployments: string;
-}
-
-function UserDashboardStats({ stats }: { stats: DashStats }) {
-  return (
-    <div>
-      <div style={{ marginBottom: "0.75rem" }}>
-        <Heading level={3}>Overview</Heading>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "0.75rem" }}>
-        <StatCard icon="user"   value={stats.totalUsers}      label="Total Users"      trend="8.1%"  trendUp />
-        <StatCard icon="fire"   value={stats.revenue}         label="Revenue"          trend="14.2%" trendUp />
-        <StatCard icon="code"   value={stats.activeProjects}  label="Active Projects"  trend="2.3%"  trendUp={false} />
-        <StatCard icon="rocket" value={stats.deployments}     label="Deployments"      trend="22.5%" trendUp />
-      </div>
-    </div>
-  );
-}
-
-// ── CommentSection Organism ────────────────────────────────────────────────────
-interface Comment {
-  id: string;
-  author: string;
-  role: string;
-  avatarColor: string;
-  text: string;
-  time: string;
-}
-
-function CommentSection({ comments: initial }: { comments: Comment[] }) {
-  const [comments, setComments] = useState<Comment[]>(initial);
-  const [text, setText] = useState("");
-
-  const submit = () => {
-    if (!text.trim()) return;
-    setComments((cs) => [
-      ...cs,
-      { id: Date.now().toString(), author: "You", role: "Viewer", avatarColor: "#84cc16", text: text.trim(), time: "just now" },
-    ]);
-    setText("");
-  };
-
-  return (
-    <div>
-      <div style={{ marginBottom: "0.75rem" }}>
-        <Heading level={3}>Discussion</Heading>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginBottom: "1rem" }}>
-        {comments.map((c) => (
-          <div key={c.id} style={{ display: "flex", gap: "0.75rem" }}>
-            <Avatar
-              initials={c.author.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
-              size="sm"
-              color={c.avatarColor}
-            />
-            <div style={{ flex: 1 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.3rem" }}>
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", fontWeight: 600, color: "#e2e8f0" }}>{c.author}</span>
-                <Badge label={c.role} color="gray" />
-                <Text variant="caption">{c.time}</Text>
-              </div>
-              <div
-                style={{
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid #1e1e30",
-                  borderRadius: 8,
-                  padding: "0.6rem 0.85rem",
-                }}
-              >
-                <Text variant="body">{c.text}</Text>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-        <FormField
-          label="Add a comment"
-          placeholder="Write something…"
-          value={text}
-          onChange={setText}
-        />
-        <div>
-          <Button onClick={submit} disabled={!text.trim()}>Post Comment</Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// TEMPLATE  — page layout with organisms
-// ══════════════════════════════════════════════════════════════════════════════
 
 const DEMO_DATA = {
   user: { name: "Morgan Chen", role: "Product Designer", avatarColor: "#84cc16" },
@@ -661,68 +75,48 @@ const DEMO_DATA = {
   ],
 };
 
-function DashboardTemplate() {
-  const [notifList, setNotifList] = useState(DEMO_DATA.notifications);
-  const unreadCount = notifList.filter((n) => n.unread).length;
-
+// ── AtomShowcase wrapper ──────────────────────────────────────────────────────
+function AtomShowcase({
+  name, uses, description, children,
+}: {
+  name: string; uses: string[]; description: string; children: React.ReactNode;
+}) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-      <Header user={DEMO_DATA.user} notificationCount={unreadCount} />
-
-      <UserDashboardStats stats={DEMO_DATA.stats} />
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
-        {DEMO_DATA.products.map((p) => <ProductCard key={p.id} product={p} />)}
+    <div
+      style={{
+        background: "#13131f",
+        border: "1px solid #252535",
+        borderRadius: 10,
+        overflow: "hidden",
+      }}
+    >
+      {/* Header bar */}
+      <div
+        style={{
+          padding: "0.65rem 1rem",
+          borderBottom: "1px solid #1e1e30",
+          display: "flex",
+          alignItems: "center",
+          gap: "0.75rem",
+          flexWrap: "wrap",
+        }}
+      >
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.82rem", fontWeight: 700, color: "#e2e8f0" }}>{name}</span>
+        {uses.length > 0 && (
+          <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
+            {uses.map((u) => <Badge key={u} label={u} color="gray" />)}
+          </div>
+        )}
+        <span style={{ marginLeft: "auto", fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "#6b7280" }}>{description}</span>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: "1.25rem", alignItems: "start" }}>
-        <CommentSection comments={DEMO_DATA.comments} />
-
-        <div>
-          <div style={{ marginBottom: "0.75rem" }}>
-            <Heading level={3}>Notifications</Heading>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-            {notifList.map((n) => (
-              <NotificationItem
-                key={n.id}
-                icon={n.icon}
-                message={n.message}
-                time={n.time}
-                unread={n.unread}
-                onDismiss={() => setNotifList((ls) => ls.filter((l) => l.id !== n.id))}
-              />
-            ))}
-          </div>
-        </div>
+      {/* Preview */}
+      <div style={{ padding: "1.25rem" }}>
+        {children}
       </div>
     </div>
   );
 }
-
-// ══════════════════════════════════════════════════════════════════════════════
-// COMPONENT EXPLORER
-// ══════════════════════════════════════════════════════════════════════════════
-
-type Level = "Atoms" | "Molecules" | "Organisms" | "Templates" | "Pages";
-
-const LEVELS: Level[] = ["Atoms", "Molecules", "Organisms", "Templates", "Pages"];
-
-const LEVEL_DESCRIPTIONS: Record<Level, string> = {
-  Atoms:     "The smallest indivisible UI elements. No dependencies on other components.",
-  Molecules: "Simple groups of UI elements functioning together as a unit.",
-  Organisms: "Relatively complex components composed of groups of molecules and atoms.",
-  Templates: "Page-level structures that place organisms into a layout.",
-  Pages:     "Specific instances of templates filled with real data.",
-};
-
-const LEVEL_COLORS: Record<Level, string> = {
-  Atoms:     "#84cc16",
-  Molecules: "#22d3ee",
-  Organisms: "#a855f7",
-  Templates: "#f97316",
-  Pages:     "#ec4899",
-};
 
 // ── Atom Explorer ──────────────────────────────────────────────────────────────
 function AtomExplorer() {
@@ -839,7 +233,7 @@ function MoleculeExplorer() {
       <AtomShowcase name="SearchBar" uses={["Input", "Button", "Icon"]} description="Search field with trigger button and icon prefix.">
         <div style={{ maxWidth: 360 }}>
           <SearchBar onSearch={(q) => setLastSearch(q)} />
-          {lastSearch && <Text variant="caption">Last search: "{lastSearch}"</Text>}
+          {lastSearch && <Text variant="caption">Last search: &quot;{lastSearch}&quot;</Text>}
         </div>
       </AtomShowcase>
 
@@ -899,49 +293,6 @@ function OrganismExplorer() {
       <AtomShowcase name="CommentSection" uses={["Avatar", "Text", "Badge", "FormField", "Button"]} description="Threaded comment section with submission form.">
         <CommentSection comments={DEMO_DATA.comments.slice(0,2)} />
       </AtomShowcase>
-    </div>
-  );
-}
-
-// ── AtomShowcase wrapper ──────────────────────────────────────────────────────
-function AtomShowcase({
-  name, uses, description, children,
-}: {
-  name: string; uses: string[]; description: string; children: React.ReactNode;
-}) {
-  return (
-    <div
-      style={{
-        background: "#13131f",
-        border: "1px solid #252535",
-        borderRadius: 10,
-        overflow: "hidden",
-      }}
-    >
-      {/* Header bar */}
-      <div
-        style={{
-          padding: "0.65rem 1rem",
-          borderBottom: "1px solid #1e1e30",
-          display: "flex",
-          alignItems: "center",
-          gap: "0.75rem",
-          flexWrap: "wrap",
-        }}
-      >
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.82rem", fontWeight: 700, color: "#e2e8f0" }}>{name}</span>
-        {uses.length > 0 && (
-          <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
-            {uses.map((u) => <Badge key={u} label={u} color="gray" />)}
-          </div>
-        )}
-        <span style={{ marginLeft: "auto", fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "#6b7280" }}>{description}</span>
-      </div>
-
-      {/* Preview */}
-      <div style={{ padding: "1.25rem" }}>
-        {children}
-      </div>
     </div>
   );
 }
@@ -1062,7 +413,7 @@ export default function AtomicPage() {
           {/* Level header */}
           <div style={{ marginBottom: "1.5rem" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
-              <Heading level={2} >{activeLevel}</Heading>
+              <Heading level={2}>{activeLevel}</Heading>
               <span
                 style={{
                   fontFamily: "var(--font-mono)",
@@ -1091,7 +442,13 @@ export default function AtomicPage() {
               uses={["Header", "UserDashboardStats", "ProductCard ×3", "CommentSection", "NotificationItem ×4"]}
               description="Full page layout with real organisms composed into a coherent structure."
             >
-              <DashboardTemplate />
+              <DashboardTemplate
+                user={DEMO_DATA.user}
+                stats={DEMO_DATA.stats}
+                products={DEMO_DATA.products}
+                comments={DEMO_DATA.comments}
+                notifications={DEMO_DATA.notifications}
+              />
             </AtomShowcase>
           )}
           {activeLevel === "Pages" && (
@@ -1111,7 +468,7 @@ export default function AtomicPage() {
               >
                 <strong style={{ color: "#ec4899" }}>Pages</strong> = DashboardTemplate + real data. This is the final assembled product — fully functional, interactive, and indistinguishable from production UI.
               </div>
-              <DashboardTemplate />
+              <DashboardPage />
             </div>
           )}
         </main>

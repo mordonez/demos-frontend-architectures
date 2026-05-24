@@ -1,255 +1,14 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import DemoNav from "@/components/DemoNav";
-
-// ─────────────────────────────────────────────
-// MODEL
-// ─────────────────────────────────────────────
-
-type Todo = { id: string; text: string; completed: boolean };
-
-class TodoModel {
-  private todos: Todo[] = [
-    { id: "1", text: "Read about MVC pattern", completed: true },
-    { id: "2", text: "Build a demo app", completed: false },
-  ];
-
-  addTodo(text: string): void {
-    this.todos.push({
-      id: Date.now().toString(),
-      text,
-      completed: false,
-    });
-  }
-
-  toggleTodo(id: string): void {
-    const todo = this.todos.find((t) => t.id === id);
-    if (todo) todo.completed = !todo.completed;
-  }
-
-  removeTodo(id: string): void {
-    this.todos = this.todos.filter((t) => t.id !== id);
-  }
-
-  getTodos(): Todo[] {
-    return [...this.todos];
-  }
-}
+import { TodoModel } from "./model/TodoModel";
+import { useTodoController } from "./controller/useTodoController";
+import { TodoInputView } from "./view/TodoInputView";
+import { TodoListView } from "./view/TodoListView";
 
 // Singleton model instance (shared across renders)
 const model = new TodoModel();
-
-// ─────────────────────────────────────────────
-// CONTROLLER (React Hook)
-// ─────────────────────────────────────────────
-
-function useTodoController(todoModel: TodoModel) {
-  const [todos, setTodos] = useState<Todo[]>(() => todoModel.getTodos());
-
-  const sync = useCallback(() => {
-    setTodos(todoModel.getTodos());
-  }, [todoModel]);
-
-  const handleAdd = useCallback(
-    (text: string) => {
-      todoModel.addTodo(text);
-      sync();
-    },
-    [todoModel, sync]
-  );
-
-  const handleToggle = useCallback(
-    (id: string) => {
-      todoModel.toggleTodo(id);
-      sync();
-    },
-    [todoModel, sync]
-  );
-
-  const handleRemove = useCallback(
-    (id: string) => {
-      todoModel.removeTodo(id);
-      sync();
-    },
-    [todoModel, sync]
-  );
-
-  return { todos, handleAdd, handleToggle, handleRemove };
-}
-
-// ─────────────────────────────────────────────
-// VIEW COMPONENTS (dumb — props only)
-// ─────────────────────────────────────────────
-
-interface TodoInputViewProps {
-  onAdd: (text: string) => void;
-}
-
-function TodoInputView({ onAdd }: TodoInputViewProps) {
-  const [text, setText] = useState("");
-
-  const submit = () => {
-    const trimmed = text.trim();
-    if (!trimmed) return;
-    onAdd(trimmed);
-    setText("");
-  };
-
-  return (
-    <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
-      <input
-        type="text"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && submit()}
-        placeholder="Add a new todo…"
-        style={{
-          flex: 1,
-          background: "#0d0d16",
-          border: "1px solid #252535",
-          borderRadius: "6px",
-          padding: "0.5rem 0.75rem",
-          color: "#e2e8f0",
-          fontFamily: "var(--font-mono)",
-          fontSize: "0.85rem",
-          outline: "none",
-        }}
-      />
-      <button
-        onClick={submit}
-        style={{
-          background: "#7c3aed",
-          border: "none",
-          borderRadius: "6px",
-          padding: "0.5rem 1rem",
-          color: "#fff",
-          cursor: "pointer",
-          fontFamily: "var(--font-mono)",
-          fontSize: "0.85rem",
-          fontWeight: 600,
-          transition: "background 0.2s",
-        }}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.background = "#6d28d9")
-        }
-        onMouseLeave={(e) =>
-          (e.currentTarget.style.background = "#7c3aed")
-        }
-      >
-        Add
-      </button>
-    </div>
-  );
-}
-
-interface TodoItemViewProps {
-  todo: Todo;
-  onToggle: (id: string) => void;
-  onRemove: (id: string) => void;
-}
-
-function TodoItemView({ todo, onToggle, onRemove }: TodoItemViewProps) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "0.75rem",
-        padding: "0.6rem 0.75rem",
-        background: "#0d0d16",
-        borderRadius: "6px",
-        marginBottom: "0.4rem",
-        border: "1px solid #252535",
-        transition: "border-color 0.2s",
-      }}
-    >
-      <input
-        type="checkbox"
-        checked={todo.completed}
-        onChange={() => onToggle(todo.id)}
-        style={{ accentColor: "#7c3aed", width: "14px", height: "14px", cursor: "pointer" }}
-      />
-      <span
-        style={{
-          flex: 1,
-          fontFamily: "var(--font-mono)",
-          fontSize: "0.85rem",
-          color: todo.completed ? "#4b5563" : "#e2e8f0",
-          textDecoration: todo.completed ? "line-through" : "none",
-          transition: "color 0.2s",
-        }}
-      >
-        {todo.text}
-      </span>
-      <button
-        onClick={() => onRemove(todo.id)}
-        style={{
-          background: "transparent",
-          border: "none",
-          color: "#4b5563",
-          cursor: "pointer",
-          fontSize: "0.85rem",
-          padding: "0 0.2rem",
-          transition: "color 0.2s",
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.color = "#ef4444")}
-        onMouseLeave={(e) => (e.currentTarget.style.color = "#4b5563")}
-        aria-label="Remove todo"
-      >
-        ✕
-      </button>
-    </div>
-  );
-}
-
-interface TodoListViewProps {
-  todos: Todo[];
-  onToggle: (id: string) => void;
-  onRemove: (id: string) => void;
-}
-
-function TodoListView({ todos, onToggle, onRemove }: TodoListViewProps) {
-  if (todos.length === 0) {
-    return (
-      <div
-        style={{
-          textAlign: "center",
-          color: "#4b5563",
-          fontFamily: "var(--font-mono)",
-          fontSize: "0.85rem",
-          padding: "2rem 0",
-        }}
-      >
-        No todos yet. Add one above!
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      {todos.map((todo) => (
-        <TodoItemView
-          key={todo.id}
-          todo={todo}
-          onToggle={onToggle}
-          onRemove={onRemove}
-        />
-      ))}
-      <div
-        style={{
-          marginTop: "0.75rem",
-          fontFamily: "var(--font-mono)",
-          fontSize: "0.75rem",
-          color: "#4b5563",
-          textAlign: "right",
-        }}
-      >
-        {todos.filter((t) => t.completed).length}/{todos.length} completed
-      </div>
-    </div>
-  );
-}
 
 // ─────────────────────────────────────────────
 // ARCHITECTURE DIAGRAM
@@ -488,14 +247,16 @@ function ArchDiagram() {
 // CODE TABS
 // ─────────────────────────────────────────────
 
-const MODEL_CODE = `// ── MODEL ──────────────────────────────────
-type Todo = {
+const MODEL_CODE = `// mvc/model/TodoModel.ts
+// No React imports — pure TypeScript class + type
+
+export type Todo = {
   id: string
   text: string
   completed: boolean
 }
 
-class TodoModel {
+export class TodoModel {
   private todos: Todo[] = []
 
   addTodo(text: string): void {
@@ -518,15 +279,15 @@ class TodoModel {
   getTodos(): Todo[] {
     return [...this.todos]  // return copy
   }
-}
+}`;
 
-// No React, no UI — pure data & logic
-const model = new TodoModel()`;
-
-const CONTROLLER_CODE = `// ── CONTROLLER ──────────────────────────────
+const CONTROLLER_CODE = `// mvc/controller/useTodoController.ts
 // React hook bridges actions → model → state
 
-function useTodoController(todoModel: TodoModel) {
+import { useState, useCallback } from "react"
+import { TodoModel, Todo } from "../model/TodoModel"
+
+export function useTodoController(todoModel: TodoModel) {
   const [todos, setTodos] = useState<Todo[]>(
     () => todoModel.getTodos()
   )
@@ -554,23 +315,24 @@ function useTodoController(todoModel: TodoModel) {
   return { todos, handleAdd, handleToggle, handleRemove }
 }`;
 
-const VIEW_CODE = `// ── VIEW ────────────────────────────────────
-// Dumb components — only render props + call callbacks.
-// Zero business logic. Zero model knowledge.
+const VIEW_CODE = `// mvc/view/TodoInputView.tsx  (+ TodoItemView, TodoListView)
+// "use client" — dumb components, props only, zero business logic
 
-function TodoInputView({ onAdd }: { onAdd: (t: string) => void }) {
+// TodoInputView.tsx
+export function TodoInputView({ onAdd }: { onAdd: (t: string) => void }) {
   const [text, setText] = useState("")
   return (
     <div>
       <input value={text} onChange={e => setText(e.target.value)} />
-      <button onClick={() => { onAdd(text); setText("") }}>
+      <button onClick={() => { onAdd(text.trim()); setText("") }}>
         Add
       </button>
     </div>
   )
 }
 
-function TodoItemView({ todo, onToggle, onRemove }) {
+// TodoItemView.tsx — imports Todo from ../model/TodoModel
+export function TodoItemView({ todo, onToggle, onRemove }: TodoItemViewProps) {
   return (
     <div>
       <input type="checkbox" checked={todo.completed}
@@ -581,7 +343,8 @@ function TodoItemView({ todo, onToggle, onRemove }) {
   )
 }
 
-function TodoListView({ todos, onToggle, onRemove }) {
+// TodoListView.tsx — imports TodoItemView from ./TodoItemView
+export function TodoListView({ todos, onToggle, onRemove }: TodoListViewProps) {
   return (
     <div>
       {todos.map(todo => (
